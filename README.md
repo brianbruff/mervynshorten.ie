@@ -1,5 +1,9 @@
 # mervynshorten.ie redesign
 
+**Live site: [briankeating.net/mervynshorten.ie](https://briankeating.net/mervynshorten.ie/)**
+
+[![Home page of the redesigned Mervyn Shorten site](docs/screenshot.png)](https://briankeating.net/mervynshorten.ie/)
+
 A redesign concept for Mervyn Shorten, Croom, Co. Limerick.
 
 - `redesign/` is the built site, published to GitHub Pages on every push to `main`
