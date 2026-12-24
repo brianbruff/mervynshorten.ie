@@ -1,7 +1,12 @@
 // Everything the site knows. Edit here, then run: node redesign-src/build.mjs
+// Where the site is published. Change this one line when it moves to another domain
+export const siteUrl = 'https://briankeating.net/mervynshorten.ie/';
+
 export const shop = {
   phone: '061 397 588', tel: '+35361397588', email: 'info@mervynshorten.ie',
   address: 'Church Road, Croom, Co. Limerick, V35 NA43',
+  street: 'Church Road', town: 'Croom', county: 'Co. Limerick', eircode: 'V35 NA43', lat: 52.51395287391431, lng: -8.730767922089141,
+  hours: [[['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '09:00', '18:00'], [['Saturday'], '09:00', '17:00']],
   directions: 'https://www.google.com/maps/dir/?api=1&destination=52.51395287391431,-8.730767922089141',
   map: 'https://maps.google.com/maps?q=52.51395287391431,-8.730767922089141&z=16&output=embed&iwloc=near&t=h',
   donedeal: 'https://www.donedeal.ie/all?userId=43930',

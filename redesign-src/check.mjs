@@ -1,5 +1,6 @@
 // Finds dead links, missing images and duplicate ids in ../redesign
 import fs from 'node:fs'; import path from 'node:path';
+import { siteUrl } from './data.mjs';
 const out = path.join(import.meta.dirname, '../redesign'); let bad = 0, n = 0;
 const files = fs.readdirSync(out, { recursive: true }).filter(f => f.endsWith('.html'));
 for (const f of files) {
@@ -11,8 +12,13 @@ for (const f of files) {
   }
   const ids = [...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); const dup = ids.filter((x, i) => ids.indexOf(x) !== i); if (dup.length) { bad++; console.log('DUP ID', f, dup); }
   if ((s.match(/<h1/g) || []).length !== 1) { bad++; console.log('H1', f); }
+  const want = siteUrl + (f === 'index.html' ? '' : f.split(path.sep).join('/'));
+  if (!s.includes(`<link rel="canonical" href="${want}">`)) { bad++; console.log('CANONICAL', f); }
+  if (!fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8').includes(`<loc>${want}</loc>`)) { bad++; console.log('SITEMAP', f); }
+  for (const [, j] of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(j); } catch { bad++; console.log('JSON-LD', f); }
   if (/undefined|\[object/.test(s)) { bad++; console.log('UNDEFINED', f); }
 }
+if (!fs.existsSync(path.join(out, 'img/share.jpg'))) { bad++; console.log('MISSING share.jpg'); }
 globalThis.window = {}; await import(path.join(out, 'assets/catalogue.js'));
 for (const e of window.CATALOGUE) { n++; if (!/^http/.test(e.u) && !fs.existsSync(path.join(out, e.u.split('?')[0]))) { bad++; console.log('SEARCH', e.u); } if (!fs.existsSync(path.join(out, 'img', e.i + '.webp'))) { bad++; console.log('SEARCH IMG', e.i); } }
 console.log(`${files.length} pages, ${n} references checked, ${bad} problems`); process.exit(bad ? 1 : 0);

@@ -115,7 +115,8 @@ chips.forEach(b => b.addEventListener('click', () => {
   const go = () => $$('.list .tile').forEach(t => { 
     const id = b.dataset.b, at = t.dataset.brands.split(' ').indexOf(id), im = $('img', t), link = $('a', t);
     t.hidden = !!id && at < 0; if (t.hidden) return;
-    im.dataset.was ??= im.getAttribute('src');
+    im.dataset.was ??= im.getAttribute('src'); im.dataset.wasAlt ??= im.alt;
+    im.alt = id ? `${b.textContent} ${$('strong', t).textContent.toLowerCase()}` : im.dataset.wasAlt;
     im.src = id ? `${root}img/${t.dataset.photos.split(' ')[at]}.webp` : im.dataset.was;
     link.href = link.getAttribute('href').split('?')[0] + (id ? '?brand=' + id : '');
    });

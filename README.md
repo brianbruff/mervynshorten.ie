@@ -13,3 +13,5 @@ Build, then check links and images (Node 20.11 or later, no dependencies):
 
     node redesign-src/build.mjs
     node redesign-src/check.mjs
+
+The published address is `siteUrl` in `data.mjs`. Change it there when the site moves domain, and the canonical links, sitemap, sharing tags and `llms.txt` all follow.
