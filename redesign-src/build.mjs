@@ -57,7 +57,7 @@ function page(file, { title, desc, body, cls = '', dept = '', nav = '', trail = 
   const doc = `<!doctype html>
 <html lang="en-IE" data-root="${r}">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="content-language" content="en-IE"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#9c131f">
 <link rel="canonical" href="${abs(file)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Mervyn Shorten"><meta property="og:locale" content="en_IE">
@@ -82,7 +82,7 @@ ${data.map(ld).join('\n')}
     <a class="logo" href="${r}index.html" aria-label="Mervyn Shorten, home"><span>Mervyn Shorten</span></a>
     <nav class="main" aria-label="Departments"><ul>
       ${departments.map(d => `<li class="has"><a href="${r}${d.id}.html"${d.id === dept ? ' aria-current="true"' : ''}>${d.name}</a><button aria-expanded="false" aria-controls="m-${d.id}" aria-label="Show ${d.name} menu">${icon.down}</button>
-        <div class="mega" id="m-${d.id}"><div class="wrap"><ul class="picks">${d.cats.map(c => `<li><a href="${r}${c.url}"${here_(c.url)}>${img(c.img, '', `loading="lazy"${c.cut ? ' class="cut"' : ''}`)}<span>${c.name}</span></a></li>`).join('')}</ul>
+        <div class="mega" id="m-${d.id}"><div class="wrap"><ul class="picks">${d.cats.map(c => `<li><a href="${r}${c.url}"${here_(c.url)}>${img(c.img, photoAlt(c, c.img), `aria-hidden="true" loading="lazy"${c.cut ? ' class="cut"' : ''}`)}<span>${c.name}</span></a></li>`).join('')}</ul>
         <p class="all"><a href="${r}${d.id}.html">See all ${d.name.toLowerCase()}</a></p></div></div></li>`).join('\n      ')}
       <li><a href="${r}brands.html"${nav === 'brands' ? ' aria-current="true"' : ''}>Brands</a></li>
       <li><a href="${r}servicing.html"${here_('servicing.html')}>Servicing</a></li></ul></nav>
@@ -112,7 +112,7 @@ ${data.map(ld).join('\n')}
 </dialog>
 <dialog class="browse" aria-label="Browse everything">
   <form method="dialog"><strong>Browse</strong><button class="x" aria-label="Close menu">${icon.close}</button></form>
-  ${departments.map((d, i) => `<details name="browse"${(dept || 'farm-machinery') === d.id ? ' open' : ''}><summary>${d.name}${icon.down}</summary><ul class="picks">${d.cats.map(c => `<li><a href="${r}${c.url}"${here_(c.url)}>${img(c.img, '', `loading="lazy"${c.cut ? ' class="cut"' : ''}`)}<span>${c.name}</span></a></li>`).join('')}</ul><p class="all"><a href="${r}${d.id}.html">See all ${d.name.toLowerCase()}</a></p></details>`).join('')}
+  ${departments.map((d, i) => `<details name="browse"${(dept || 'farm-machinery') === d.id ? ' open' : ''}><summary>${d.name}${icon.down}</summary><ul class="picks">${d.cats.map(c => `<li><a href="${r}${c.url}"${here_(c.url)}>${img(c.img, photoAlt(c, c.img), `aria-hidden="true" loading="lazy"${c.cut ? ' class="cut"' : ''}`)}<span>${c.name}</span></a></li>`).join('')}</ul><p class="all"><a href="${r}${d.id}.html">See all ${d.name.toLowerCase()}</a></p></details>`).join('')}
   <ul class="more"><li><a href="${r}brands.html">Brands</a></li><li><a href="${r}servicing.html">Servicing</a></li><li><a href="${shop.donedeal}" rel="noopener" target="_blank">Pre-owned on DoneDeal</a></li><li><a href="${r}about.html">About us</a></li><li><a href="${r}contact.html">Contact and directions</a></li></ul>
 </dialog>
 </body></html>`;
@@ -122,29 +122,34 @@ ${data.map(ld).join('\n')}
 const written = [];
 // "Abbey slurry tanks" when the photo is of a known make, otherwise just "Slurry tanks"
 const photoAlt = (c, photo) => { const b = c.brands.find(x => x[1] === photo); return b ? `${brands[b[0]].name} ${c.name.toLowerCase()}` : c.name; };
+// Names as many categories as fit in the 160 characters a search result shows
+const deptDesc = d => {
+  const names = d.cats.map(c => c.name), line = n => `${d.name} from Mervyn Shorten, Croom: ${names.slice(0, n).join(', ')}${n < names.length ? ' and more' : ''}.`;
+  let n = names.length; while (line(n).length > 160) n--; return line(n);
+};
 const tile = ({ r, img }, c, photo = c.img, brand = '') => `<li class="tile" data-brands="${c.brands.map(b => b[0]).join(' ')}" data-photos="${c.brands.map(b => b[1]).join(' ')}"><a href="${r}${c.url}${brand ? '?brand=' + brand : ''}"><span class="pic${c.cut ? ' cut' : ''}">${img(photo, photoAlt(c, photo), 'loading="lazy"')}</span><strong>${c.name}</strong>${brand ? '' : `<small>${c.items ? c.items.map(i => i[0]).slice(0, 3).join(', ') : c.brands.map(b => brands[b[0]].name).join(', ')}</small>`}</a></li>`;
 const logos = ({ r, img }, list = allBrands) => `<ul class="logos">${list.map(b => `<li style="--paint:${b.paint}"><a href="${r}${b.url}">${img('brands/' + b.id, b.name, 'loading="lazy"')}</a></li>`).join('')}</ul>`;
 const crumbs = (r, ...x) => `<nav class="crumbs" aria-label="You are here"><a href="${r}index.html">Home</a>${x.map(([t, u]) => u ? `<a href="${r}${u}">${t}</a>` : `<span aria-current="page">${t}</span>`).join('')}</nav>`;
 const ask = (r, what, label = 'Email about this') => `<div class="ask"><a class="btn" href="tel:${shop.tel}">${icon.phone}<span>Call ${shop.phone}</span></a><a class="btn line" data-ask href="${r}contact.html?about=${encodeURIComponent(what)}">${label}</a></div>`;
 
-page('index.html', { title: 'Mervyn Shorten | Farm machinery, garden equipment and hardware in Croom, Co. Limerick', desc: 'Agri machinery, lawncare, heaters and hardware from Mervyn Shorten in Croom, Co. Limerick, V35 NA43.', cls: 'home', body: h => `
+page('index.html', { title: 'Mervyn Shorten | Farm, garden and hardware in Croom, Co. Limerick', desc: 'Agri machinery, lawncare, heaters and hardware from Mervyn Shorten in Croom, Co. Limerick, V35 NA43.', cls: 'home', body: h => `
 <section class="intro"><div class="wrap"><h1>Farm, garden and hardware. Croom, since 1979.</h1>
   <button class="bigfind" data-search>${icon.search}<span>What are you looking for?</span></button></div></section>
 <section class="slices" aria-label="Departments">${departments.map((d, i) => `
-  <div class="slice${i ? '' : ' on'}" style="--pos:${d.pos}">${h.img(d.wide, '', i ? '' : 'fetchpriority="high"')}<div class="in"><h2><a href="${d.id}.html">${d.name}</a></h2><ul>${d.cats.map(c => `<li><a href="${c.url}">${c.name}</a></li>`).join('')}</ul></div></div>`).join('')}</section>
+  <div class="slice${i ? '' : ' on'}" style="--pos:${d.pos}">${h.img(d.wide, d.wideAlt, i ? '' : 'fetchpriority="high"')}<div class="in"><h2><a href="${d.id}.html">${d.name}</a></h2><ul>${d.cats.map(c => `<li><a href="${c.url}">${c.name}</a></li>`).join('')}</ul></div></div>`).join('')}</section>
 <p class="greeting" hidden data-xmas><span>A very peaceful and joyous Christmas from all of us, to all of you.</span></p>
 <section class="jobs wrap" aria-labelledby="jobs-h"><div class="jobs-l"><h2 id="jobs-h">What needs doing?</h2><p>Pick the job and we'll show you the kit.</p>
   <div role="tablist" aria-label="Jobs">${jobs.map(([n], i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${n}</button>`).join('')}</div></div>
   <div class="jobs-r">${jobs.map(([n, ids], i) => `<ul class="tiles" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i ? ' hidden' : ''}>${ids.map(id => tile(h, byId[id])).join('')}</ul>`).join('')}</div></section>
-<section class="svc">${h.img('wide-servicing', '', 'loading="lazy"')}<div class="wrap"><div class="card"><h2>We service what we sell</h2><p>Full after-sales service for all machinery and equipment sold here. Ian runs the workshop.</p><p><a class="btn" href="servicing.html">Book a service</a></p></div></div></section>
+<section class="svc">${h.img('wide-servicing', 'A mechanic fitting a wheel to a lawnmower on a workbench', 'loading="lazy"')}<div class="wrap"><div class="card"><h2>We service what we sell</h2><p>Full after-sales service for all machinery and equipment sold here. Ian runs the workshop.</p><p><a class="btn" href="servicing.html">Book a service</a></p></div></div></section>
 <section class="wrap band"><h2>Brands in stock</h2>${logos(h)}</section>
 <section class="wrap split"><div>${h.img('donedeal', 'Traded-in machinery parts stacked outside the shop', 'loading="lazy"')}</div><div><h2>Pre-owned and traded in</h2><p>There's a large selection of pre-owned and traded-in stock at very competitive prices. We list it on DoneDeal as it arrives.</p><p><a class="btn" href="${shop.donedeal}" rel="noopener" target="_blank">See our DoneDeal listings</a></p></div></section>
 <section class="wrap split flip"><div>${h.img('premises', 'The Mervyn Shorten premises in Croom with a row of fertiliser spreaders outside', 'loading="lazy"')}</div><div><h2>Mervyn's been at this a while</h2><p>He opened in 1979 selling agricultural machinery and lawnmowers, and added the hardware store in 2019. Many of the staff have been with him for years.</p><p><a class="btn line" href="about.html">Meet the team</a></p></div></section>` });
 
 for (const d of departments) {
   const bs = [...new Set(d.cats.flatMap(c => c.brands.map(b => b[0])))].map(b => brands[b]);
-  page(`${d.id}.html`, { title: `${d.name} in Croom, Co. Limerick | Mervyn Shorten`, desc: `${d.name} from Mervyn Shorten, Croom: ${d.cats.map(c => c.name).join(', ')}.`, dept: d.id, cls: 'dept', trail: [[d.name, `${d.id}.html`]], body: h => `
-<section class="banner ${d.bannerFx || ''}">${h.img(d.wide, '', `fetchpriority="high" style="object-position:${d.pos} 60%"`)}<div class="wrap"><div class="plate">${crumbs(h.r, [d.name])}<h1>${d.name}</h1><p>${d.intro}</p></div></div></section>
+  page(`${d.id}.html`, { title: `${d.name} in Croom, Co. Limerick | Mervyn Shorten`, desc: deptDesc(d), dept: d.id, cls: 'dept', trail: [[d.name, `${d.id}.html`]], body: h => `
+<section class="banner ${d.bannerFx || ''}">${h.img(d.wide, d.wideAlt, `fetchpriority="high" style="object-position:${d.pos} 60%"`)}<div class="wrap"><div class="plate">${crumbs(h.r, [d.name])}<h1>${d.name}</h1><p>${d.intro}</p></div></div></section>
 <section class="wrap list">${bs.length > 2 ? `<div class="filter" role="group" aria-label="Filter by brand"><button aria-pressed="true" data-b="">All brands</button>${bs.map(b => `<button aria-pressed="false" data-b="${b.id}">${b.name}</button>`).join('')}</div>` : ''}
 <ul class="tiles">${d.cats.map(c => tile(h, c)).join('')}</ul>
 <p class="instore">There's more in the shop than on this page. Ring <a href="tel:${shop.tel}">${shop.phone}</a> and ask.</p></section>` });
@@ -183,7 +188,7 @@ page('about.html', { title: 'About us | Mervyn Shorten, Croom', desc: 'Mervyn Sh
 <p>Mervyn and his wife Patricia would like to thank all their customers for their continued support, and look forward to many more years serving the people of Croom and surrounding areas.</p></div>${h.img('mervyn-counter', 'Mervyn at the shop counter', 'loading="lazy"')}</section>
 <section class="wrap band"><h2>Who you'll be talking to</h2><ul class="team">${person(h, 'mervyn', 'Mervyn', 'Owner')}${person(h, 'manager', 'Gary', 'Store manager')}${person(h, 'workshop', 'Ian', 'Workshop manager')}</ul></section>` });
 page('servicing.html', { title: 'Lawnmower and machinery servicing | Mervyn Shorten, Croom', desc: 'After-sales service and full servicing for all machinery and equipment sold by Mervyn Shorten.', body: h => `
-<section class="banner tall">${h.img('wide-servicing', '', 'fetchpriority="high" style="object-position:60% 50%"')}<div class="wrap"><div class="plate">${crumbs(h.r, ['Servicing'])}<h1>Lawnmower and machinery servicing</h1><p>Full after-sales service for all machinery and equipment sold here.</p></div></div></section>
+<section class="banner tall">${h.img('wide-servicing', 'A mechanic fitting a wheel to a lawnmower on a workbench', 'fetchpriority="high" style="object-position:60% 50%"')}<div class="wrap"><div class="plate">${crumbs(h.r, ['Servicing'])}<h1>Lawnmower and machinery servicing</h1><p>Full after-sales service for all machinery and equipment sold here.</p></div></div></section>
 <section class="wrap ian">${h.img('team-workshop', 'Ian')}<div><h2>Ring Ian in the workshop</h2><p>Talk through what needs doing, or book it in.</p>${ask(h.r, 'Book a service', 'Email the workshop')}</div></section>` });
 page('contact.html', { title: 'Contact and directions | Mervyn Shorten, Croom', desc: `${shop.address}. Phone ${shop.phone}.`, body: h => `
 <div class="wrap">${crumbs(h.r, ['Contact and directions'])}<h1 class="h">Contact and directions</h1></div>

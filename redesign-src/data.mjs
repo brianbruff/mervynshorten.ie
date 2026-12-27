@@ -27,7 +27,7 @@ export const brands = {
 
 // brands: [brand, photo]. cut = product photo on white rather than taken in the yard
 export const departments = [
-  { id: 'farm-machinery', name: 'Farm Machinery', short: 'Farm', wide: 'wide-farm-machinery', pos: '17%', bannerFx: 'flip',
+  { id: 'farm-machinery', name: 'Farm Machinery', short: 'Farm', wide: 'wide-farm-machinery', wideAlt: 'A tractor pulling a disc harrow across a dry field', pos: '17%', bannerFx: 'flip',
     intro: 'Slurry, grass, tillage and feeding. This is a selection of what is in the yard, and new stock arrives weekly.',
     cats: [
       { name: 'Bag Lifters', for: 'Lift and place big bags of fertiliser, seed or feed.', words: 'crane hiab big bag tote loader', brands: [['twinstar', 'bag-lifters']] },
@@ -43,7 +43,7 @@ export const departments = [
       { name: 'Slurry Tanks', for: 'Draw and spread slurry.', words: 'tanker vacuum tank muck', brands: [['abbey', 'abbey-slurry-tanks'], ['fleming', 'fleming-slurry-tanks']] },
       { name: 'Sprayers', for: 'Tractor-mounted sprayers for grass and crops.', words: 'boom sprayer weedkiller crop', brands: [['hardi', 'hardi-sprayers'], ['twinstar', 'twinstar-sprayers']] },
     ] },
-  { id: 'gardening-equipment', name: 'Gardening Equipment', short: 'Garden', wide: 'wide-gardening-equipment', pos: '10%', bannerFx: 'flip',
+  { id: 'gardening-equipment', name: 'Gardening Equipment', short: 'Garden', wide: 'wide-gardening-equipment', wideAlt: 'A red push lawnmower on a green lawn', pos: '10%', bannerFx: 'flip',
     intro: 'Mowers, saws and trimmers for the lawn, the hedge and everything behind the shed.',
     cats: [
       { name: 'Chainsaws', for: 'Fell, limb and log timber.', words: 'saw timber firewood tree wood', brands: [['echo', 'echo-chainsaws'], ['maruyama', 'maruyama-chainsaws']], cut: 1 },
@@ -58,13 +58,13 @@ export const departments = [
       { name: 'Strimmers', for: 'Edges, banks and rough grass the mower cannot reach.', words: 'brushcutter grass trimmer whipper', brands: [['maruyama', 'maruyama-strimmers'], ['echo', 'echo-strimmers'], ['mountfield', 'mountfield-strimmers']], cut: 1 },
       { name: 'Wheelbarrows', for: 'For moving soil, blocks, logs and the rest.', words: 'barrow', brands: [], photo: 'wheelbarrows', cut: 1 },
     ] },
-  { id: 'heaters', name: 'Heaters', short: 'Heat', wide: 'wide-heaters', pos: '19%', bannerFx: 'shift',
+  { id: 'heaters', name: 'Heaters', short: 'Heat', wide: 'wide-heaters', wideAlt: 'Two infrared diesel heaters in a large empty warehouse', pos: '19%', bannerFx: 'shift',
     intro: 'Large-space heating for garages, workshops and sheds.',
     cats: [
       { name: 'Blow Heaters', for: 'Quick warm air for a garage or workshop.', words: 'fan heater warm shed electric', brands: [['jefferson', 'blow-heaters']], cut: 1 },
       { name: 'Infrared Diesel Heaters', for: 'Steady radiant heat for large, draughty spaces.', words: 'radiant workshop garage shed kerosene', brands: [['airrex', 'infrared-diesel-heaters']], cut: 1 },
     ] },
-  { id: 'hardware', name: 'Hardware', short: 'Hardware', wide: 'wide-hardware', pos: '35%',
+  { id: 'hardware', name: 'Hardware', short: 'Hardware', wide: 'wide-hardware', wideAlt: 'Hand tools hanging on the wall of the hardware store', pos: '35%',
     intro: 'A fully stocked store: power tools, hand tools, painting, decorating, DIY and heating supplies.',
     cats: [
       { name: 'Power Tools', for: 'Cordless and corded tools for site and home.', words: 'dewalt battery', cut: 1, brands: [], photo: 'cordless-drills', items: [['Cordless drills', 'cordless-drills'], ['Cordless jigsaws', 'cordless-jigsaws'], ['Multi-tools', 'multi-tools'], ['Multi-tool sets', 'multi-tool-sets'], ['Paint sprayers', 'paint-sprayer']] },
